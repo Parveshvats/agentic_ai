@@ -1,30 +1,12 @@
 
-import os
 from typing import TypedDict
-from dotenv import load_dotenv
 
-from langchain_groq import ChatGroq
+from config.llm_config import get_groq_llm
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from langgraph.graph import StateGraph, START, END
 
-load_dotenv()
-
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-MODEL_NAME = os.getenv("GROQ_MODEL_NAME")
-
-if not GROQ_API_KEY:
-    raise ValueError("GROQ_API_KEY is missing")
-
-if not MODEL_NAME:
-    raise ValueError("GROQ_MODEL_NAME is missing")
-
-llm = ChatGroq(
-    model=MODEL_NAME,
-    groq_api_key=GROQ_API_KEY,
-    temperature=0,
-    max_tokens=150
-)
+llm = get_groq_llm(temperature=0.2, max_tokens=150)
 
 class GraphState(TypedDict):
     question: str

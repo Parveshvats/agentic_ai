@@ -8,9 +8,11 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "ipykernel>=7.4.0",
     "langchain>=1.5.2",
     "langchain-groq>=1.2.1",
     "langgraph>=1.2.25",
+    "numexpr>=2.14.2",
     "python-dotenv>=1.2.4",
 ]
 

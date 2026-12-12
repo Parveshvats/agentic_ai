@@ -1,30 +1,13 @@
 
-import os
 import re
-
 from typing import TypedDict
-from dotenv import load_dotenv
-from langchain_groq import ChatGroq
+
+from config.llm_config import get_groq_llm
 # from IPython.display import Image, display
 
 from langgraph.graph import StateGraph, START, END
 
-load_dotenv()
-
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-MODEL_NAME = os.getenv("GROQ_MODEL_NAME")
-
-if not GROQ_API_KEY:
-    raise ValueError("GROQ_API_KEY is missing in .env")
-
-if not MODEL_NAME:
-    raise ValueError("GROQ_MODEL_NAME is missing in .env")
-
-llm = ChatGroq(
-    model=MODEL_NAME,
-    groq_api_key=GROQ_API_KEY,
-    max_tokens=150
-)
+llm = get_groq_llm(temperature=0.2, max_tokens=150)
 
 class LLMState(TypedDict):
     question: str
