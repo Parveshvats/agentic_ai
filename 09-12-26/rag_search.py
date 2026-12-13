@@ -18,9 +18,10 @@ DOCUMENTS_DIR = BASE_DIR / "documents"
 COLLECTION_NAME = "day6_pdf_documents"
 CONNECTION_ENV_VAR = "PGVECTOR_CONNECTION_STRING"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-CHUNK_SIZE = 900
-CHUNK_OVERLAP = 120
+CHUNK_SIZE = 450
+CHUNK_OVERLAP = 60
 DEFAULT_TOP_K = 5
+DEFAULT_MIN_RELEVANCE = 0.45
 
 
 def split_page_text(text: str) -> list[str]:
@@ -56,7 +57,12 @@ def split_page_text(text: str) -> list[str]:
             chunks.append(chunk)
         if end == len(page_text):
             break
-        start = max(start + 1, end - CHUNK_OVERLAP)
+        next_start = max(start + 1, end - CHUNK_OVERLAP)
+        if not page_text[next_start - 1].isspace():
+            word_boundary = page_text.find(" ", next_start, end)
+            if word_boundary >= 0:
+                next_start = word_boundary + 1
+        start = next_start
 
     return chunks
 
@@ -105,19 +111,23 @@ def create_embeddings() -> HuggingFaceEmbeddings:
     )
 
 
-def create_vector_store(
-    embeddings: Embeddings,
-    *,
-    pre_delete_collection: bool = False,
-) -> PGVector:
+def get_connection_string() -> str:
     connection_string = os.getenv(CONNECTION_ENV_VAR)
     if not connection_string:
         raise ValueError(
             f"{CONNECTION_ENV_VAR} is missing. Set it in the repository .env file."
         )
+    return connection_string
+
+
+def create_vector_store(
+    embeddings: Embeddings,
+    *,
+    pre_delete_collection: bool = False,
+) -> PGVector:
     return PGVector(
         embeddings=embeddings,
-        connection=connection_string,
+        connection=get_connection_string(),
         collection_name=COLLECTION_NAME,
         pre_delete_collection=pre_delete_collection,
         create_extension=True,
@@ -147,13 +157,14 @@ def build_vector_store(
     documents_dir: Path = DOCUMENTS_DIR,
     embeddings: Embeddings | None = None,
 ) -> tuple[PGVector, int, bool]:
+    get_connection_string()
+    documents = load_pdf_chunks(documents_dir)
+    ids = document_ids(documents)
     embedder = embeddings or create_embeddings()
     vector_store = create_vector_store(
         embedder,
         pre_delete_collection=reindex,
     )
-    documents = load_pdf_chunks(documents_dir)
-    ids = document_ids(documents)
     existing_ids = (
         set()
         if reindex
@@ -188,6 +199,20 @@ def print_results(results: list[tuple[Document, float]]) -> None:
         print(document.page_content)
 
 
+def search_documents(
+    vector_store: PGVector,
+    query: str,
+    *,
+    top_k: int,
+    min_relevance: float,
+) -> list[tuple[Document, float]]:
+    return vector_store.similarity_search_with_relevance_scores(
+        query,
+        k=top_k,
+        score_threshold=min_relevance,
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Search local PDF documents using embeddings and PostgreSQL pgvector."
@@ -207,6 +232,15 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_TOP_K,
         help=f"Number of results to show (default: {DEFAULT_TOP_K}).",
     )
+    parser.add_argument(
+        "--min-relevance",
+        type=float,
+        default=DEFAULT_MIN_RELEVANCE,
+        help=(
+            "Hide results below this relevance score from 0 to 1 "
+            f"(default: {DEFAULT_MIN_RELEVANCE})."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -214,7 +248,10 @@ def main() -> None:
     args = parse_args()
     if args.top_k < 1:
         raise ValueError("--top-k must be at least 1.")
+    if not 0 <= args.min_relevance <= 1:
+        raise ValueError("--min-relevance must be between 0 and 1.")
 
+    get_connection_string()
     print("Loading the local embedding model...")
     embeddings = create_embeddings()
     print("Connecting to PostgreSQL...")
@@ -231,9 +268,11 @@ def main() -> None:
 
     if args.query:
         print_results(
-            vector_store.similarity_search_with_relevance_scores(
+            search_documents(
+                vector_store,
                 args.query,
-                k=args.top_k,
+                top_k=args.top_k,
+                min_relevance=args.min_relevance,
             )
         )
         return
@@ -246,9 +285,11 @@ def main() -> None:
             return
         if not query:
             continue
-        results = vector_store.similarity_search_with_relevance_scores(
+        results = search_documents(
+            vector_store,
             query,
-            k=args.top_k,
+            top_k=args.top_k,
+            min_relevance=args.min_relevance,
         )
         print_results(results)
 

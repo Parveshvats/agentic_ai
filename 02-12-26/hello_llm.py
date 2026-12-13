@@ -1,8 +1,8 @@
 
-from config.llm_config import get_groq_llm
+from config.llm_config import get_llm
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 
-llm = get_groq_llm(temperature=0)
+llm = get_llm(temperature=0)
 
 # Store conversation history
 messages: list[BaseMessage] = [
@@ -29,7 +29,7 @@ while True:
     messages.append(HumanMessage(content=user_input))
 
     try:
-        # Get response from Groq LLM
+        # Get response from the configured LLM
         response = llm.invoke(messages)
 
         # Extract LLM response

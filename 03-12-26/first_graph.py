@@ -2,12 +2,12 @@
 import re
 from typing import TypedDict
 
-from config.llm_config import get_groq_llm
+from config.llm_config import get_llm
 # from IPython.display import Image, display
 
 from langgraph.graph import StateGraph, START, END
 
-llm = get_groq_llm(temperature=0.2, max_tokens=150)
+llm = get_llm(temperature=0.2, max_tokens=150)
 
 class LLMState(TypedDict):
     question: str
@@ -31,7 +31,7 @@ def ask_llm(state: LLMState):
     question = state["cleaned_question"]
 
     print("\n--- Node 2: Ask LLM ---")
-    print("Sending question to Groq...")
+    print("Sending question to the configured LLM...")
 
     response = llm.invoke(question)
 

@@ -2,7 +2,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from config.llm_config import get_groq_llm
+from config.llm_config import get_llm
 from tools import TOOLS
 
 SYSTEM_PROMPT = (
@@ -11,7 +11,7 @@ SYSTEM_PROMPT = (
     "current time. Use the tools when they are relevant."
 )
 
-model_with_tools = get_groq_llm(temperature=0, max_tokens=512).bind_tools(TOOLS)
+model_with_tools = get_llm(temperature=0, max_tokens=512).bind_tools(TOOLS)
 
 
 def call_model(state: MessagesState) -> dict[str, list[AIMessage]]:

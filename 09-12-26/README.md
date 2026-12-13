@@ -5,10 +5,15 @@ page-local chunks, embeds them locally with
 `sentence-transformers/all-MiniLM-L6-v2`, and stores the chunks and vectors in
 a PostgreSQL database using the pgvector extension.
 
-Chunks are approximately 900 characters with 120 characters of overlap. The
-splitter prefers paragraph and sentence boundaries and never crosses PDF page
+Chunks target 450 characters with 60 characters of overlap. The splitter
+prefers paragraph and sentence boundaries and never crosses PDF page
 boundaries. Each vector stores its PDF filename, page number, and chunk number
 as metadata for source attribution.
+
+Searches hide results with a relevance score below `0.45` by default, rather
+than always showing the nearest passages for an unrelated query. Adjust the
+cutoff with `--min-relevance` (range `0` to `1`): raise it to be stricter or
+lower it to show more possible matches.
 
 Embeddings are generated locally. The extracted text and vectors are stored
 in the PostgreSQL database configured in `.env`.
@@ -56,6 +61,12 @@ Run one search and exit:
 uv run .\09-12-26\rag_search.py --query "wellbeing support" --top-k 3
 ```
 
+For a stricter match cutoff:
+
+```powershell
+uv run .\09-12-26\rag_search.py --query "wellbeing support" --min-relevance 0.55
+```
+
 Rebuild the index after adding or changing PDFs:
 
 ```powershell
@@ -63,7 +74,9 @@ uv run .\09-12-26\rag_search.py --reindex
 ```
 
 `--reindex` replaces the `day6_pdf_documents` collection's contents with the
-current PDFs. Do not store unrelated vectors in this collection.
+current PDFs. Run it once after changing chunking settings as well, so older
+larger chunks are removed from the collection. Do not store unrelated vectors
+in this collection.
 
 Scanned/image-only PDFs need OCR before they can be indexed. The script reports
 an error if no extractable text is found.

@@ -1,7 +1,7 @@
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, ToolMessage
 
-from config.llm_config import get_groq_llm
+from config.llm_config import get_llm
 from tools import TOOLS
 
 SYSTEM_PROMPT = (
@@ -11,7 +11,7 @@ SYSTEM_PROMPT = (
 )
 
 agent = create_agent(
-    model=get_groq_llm(temperature=0, max_tokens=512),
+    model=get_llm(temperature=0, max_tokens=512),
     tools=TOOLS,
     system_prompt=SYSTEM_PROMPT,
     name="tool_agent",

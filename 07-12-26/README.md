@@ -1,7 +1,7 @@
 # Day 4: Tool-calling agents
 
-Both agents use the shared Groq configuration and the same calculator and time
-tools.
+Both agents use the shared LLM configuration selected by `LLM_PROVIDER` in the
+repository `.env` file, along with the same calculator and time tools.
 
 - `tool_agent_manual.py` explicitly builds the LangGraph model/tool loop with
   `StateGraph`, `ToolNode`, and `tools_condition`.

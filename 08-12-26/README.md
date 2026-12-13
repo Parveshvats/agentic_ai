@@ -10,8 +10,10 @@ Run it from the repository root:
 uv run .\08-12-26\memory_agent.py
 ```
 
-The script uses the repository's shared Groq configuration. Set
-`GROQ_API_KEY` in the repository `.env` file before running.
+The script uses the repository's shared LLM configuration. Set
+`LLM_PROVIDER=groq` and `GROQ_API_KEY` to use Groq, or set
+`LLM_PROVIDER=ollama` and make sure the configured Ollama model is available
+locally. See the repository README for provider configuration.
 
 See [DESIGN.md](DESIGN.md) for the graph, state, transitions, and memory
 behavior.

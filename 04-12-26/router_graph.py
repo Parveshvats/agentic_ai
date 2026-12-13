@@ -1,12 +1,12 @@
 
 from typing import TypedDict
 
-from config.llm_config import get_groq_llm
+from config.llm_config import get_llm
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from langgraph.graph import StateGraph, START, END
 
-llm = get_groq_llm(temperature=0.2, max_tokens=150)
+llm = get_llm(temperature=0.2, max_tokens=150)
 
 class GraphState(TypedDict):
     question: str

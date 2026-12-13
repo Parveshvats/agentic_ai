@@ -2,6 +2,7 @@ langchain
 langgraph
 python-dotenv
 langchain-groq
+langchain-ollama
 langchain-huggingface
 langchain-postgres
 sentence-transformers

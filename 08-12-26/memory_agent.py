@@ -4,7 +4,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 
-from config.llm_config import get_groq_llm
+from config.llm_config import get_llm
 
 SYSTEM_PROMPT = (
     "You are a thoughtful conversational assistant. Answer clearly and use "
@@ -14,7 +14,7 @@ THREAD_ID = datetime.now().astimezone().strftime(
     "chat-%Y%m%dT%H%M%S%f%z"
 )
 
-model = get_groq_llm(temperature=0, max_tokens=512)
+model = get_llm(temperature=0, max_tokens=512)
 
 
 def respond(state: MessagesState) -> dict[str, list[AIMessage]]:
