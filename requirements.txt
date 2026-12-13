@@ -2,4 +2,8 @@ langchain
 langgraph
 python-dotenv
 langchain-groq
+langchain-huggingface
+langchain-postgres
+sentence-transformers
+pypdf
 numexpr

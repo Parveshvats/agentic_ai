@@ -57,7 +57,7 @@ graph LR
 - `HumanMessage`
 - `AIMessage`
 - `SystemMessage`
-- `python-dotenv` (if used by the project's LLM configuration module)
+- `python-dotenv`
 
 ---
 
